@@ -1,7 +1,9 @@
 <template>
   <div class="page">
-    <button class="btn btn-back" @click="goBack">Quay Lại</button>
     <div class="container">
+      <div class="d-flex justify-content-end mb-3">
+        <button class="btn btn-back" @click="goBack">Quay Lại</button>
+      </div>
     <div class="header">
         <h1 style="font-family: K2D">DANH SÁCH ĐÃ ĐĂNG KÝ CỦA {{ HoTenDG }}</h1>
       </div>
@@ -13,6 +15,7 @@
     </nav>
     <div class="card">
       <div class="card-body">
+        <div class="table-responsive">
         <table class="table table-striped table-hover">
           <thead>
             <tr>
@@ -31,10 +34,11 @@
             </tr>
           </tbody>
         </table>
+        </div>
 
         <!-- Phân trang -->
         <nav>
-          <ul class="pagination justify-content-center">
+          <ul class="pagination justify-content-center flex-wrap gap-1">
             <li class="page-item" :class="{ disabled: currentPage === 1 }">
               <button class="page-link" @click="prevPage">Trước</button>
             </li>
@@ -57,6 +61,7 @@
 </template>
 
 <script>
+import API_BASE_URL from '@/config/api';
 export default {
     name: "DocGiaXemDanhSachDaMuon",
     data() {
@@ -121,7 +126,7 @@ export default {
 
         async getBookDetails(MASACH) {
             try {
-            const response = await fetch(`http://localhost:3000/api/books/book/${MASACH}`);
+            const response = await fetch(`${API_BASE_URL}/api/books/book/${MASACH}`);
             if (!response.ok) {
                 console.error("Lỗi:", response.status, response.statusText);
                 return null;
@@ -193,10 +198,20 @@ export default {
 .nav-container {
   display: flex;
   justify-content: center;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 16px;
   background: #f8f9fa;
-  padding: 10px 0;
+  padding: 12px 16px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.btn-back {
+  background-color: #ff6347;
+  color: #ffffff;
+  font-weight: 600;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 50px;
 }
 
 .nav-item {
@@ -221,13 +236,14 @@ export default {
       background-size: cover;
       background-position: center;
       color: white;
-      height: 730px;
+      min-height: calc(100vh - 130px);
+      padding: 20px 12px 40px;
       width: 100%;
     }
     .header {
       background-color: rgba(0, 102, 204, 0.9);
       color: white;
-      padding: 40px 0;
+      padding: 24px 16px;
       text-align: center;
       border-radius: 10px;
       box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
@@ -326,6 +342,24 @@ export default {
 .table td {
     text-align: center;
     vertical-align: middle;
+}
+
+@media (max-width: 576px) {
+  .header h1 {
+    font-size: 1.35rem;
+    margin-bottom: 0;
+  }
+
+  .nav-container {
+    gap: 8px;
+    padding: 10px 8px;
+  }
+
+  .nav-item {
+    padding: 8px 14px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
 }
 
 

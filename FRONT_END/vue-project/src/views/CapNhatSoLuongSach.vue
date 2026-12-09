@@ -1,7 +1,7 @@
 <template>
   <div class="pagecontent">
     <!-- Sidebar Menu -->
-    <div class="sidebar">
+    <div class="sidebar" :class="{ 'is-open': isSidebarOpen }">
       <h2>MENU</h2>
       <p @click="BOOK_LOAN_REGISTRATION_FORM"><i class="fas fa-book"></i> ĐƠN ĐĂNG KÝ MƯỢN SÁCH</p>
       <p @click="SEARCH_FOR_BOOK_BORROWER_INFORMATION"><i class="fas fa-search"></i> TÌM KIẾM THÔNG TIN NGƯỜI MƯỢN SÁCH</p>
@@ -10,11 +10,14 @@
       <p @click="RETURNBOOKS"><i class="fas fa-plus"></i> DUYỆT TRẢ SÁCH</p>
     </div>
 
-    <!-- Nút trở lại -->
-    <button class="btn btn-back" @click="goBack">Đăng Xuất</button>
-
     <!-- Main Content -->
     <div class="container">
+      <div class="top-actions">
+        <button type="button" class="btn btn-sidebar-toggle" @click="isSidebarOpen = !isSidebarOpen">
+          <i class="fas fa-bars"></i> Menu
+        </button>
+        <button class="btn btn-back" @click="goBack">Đăng Xuất</button>
+      </div>
       <div class="header">
         <h2 class="text-center mt-4">TRA CỨU VÀ CẬP NHẬT SỐ LƯỢNG SÁCH</h2>
       </div>
@@ -63,12 +66,14 @@
 </template>
 
 <script>
+import API_BASE_URL from '@/config/api';
 export default {
   data() {
     return {
       bookId: "", // ID sách nhập vào
       newQuantity: 0, // Số lượng thêm
       book: null, // Thông tin sách tìm được
+      isSidebarOpen: false,
     };
   },
   methods: {
@@ -101,7 +106,7 @@ export default {
       }
 
       try {
-        const response = await fetch(`http://localhost:3000/api/books/${this.bookId}`);
+        const response = await fetch(`${API_BASE_URL}/api/books/${this.bookId}`);
         if (response.ok) {
           this.book = await response.json();
         } else {
@@ -122,7 +127,7 @@ export default {
       }
 
       try {
-        const response = await fetch(`http://localhost:3000/api/books/updateBooks/${this.bookId}`, {
+        const response = await fetch(`${API_BASE_URL}/api/books/updateBooks/${this.bookId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ additionalQuantity: this.newQuantity }),
@@ -171,18 +176,15 @@ export default {
             background: linear-gradient(135deg, rgba(0, 102, 204, 0.8), rgba(0, 102, 204, 0.2));
             color: white;
             font-family: "K2D", sans-serif;
-            height: 1000px;
+            min-height: calc(100vh - 130px);
+            display: flex;
         }
         .sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 300px;
-            height: 100%;
+            width: 260px;
+            flex-shrink: 0;
             background-color: #0066cc;
-            padding-top: 20px;
+            padding: 20px 10px;
             transition: all 0.3s ease;
-            z-index: 999;
         }
         .sidebar h2 {
             text-align: center;
@@ -220,9 +222,27 @@ export default {
             width: 8px;
         }
         .container {
-            margin-left: 400px;
+            flex: 1;
+            min-width: 0;
             padding: 20px;
-            max-width: 800px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .top-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .btn-sidebar-toggle {
+            display: none;
+            background-color: #0066cc;
+            color: #ffffff;
+            font-weight: bold;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 50px;
         }
         #bookInfo {
             background: rgba(255, 255, 255, 0.1);
@@ -248,18 +268,14 @@ export default {
             }
         /* Nút trở lại */
     .btn-back {
-      position: fixed;
-      top: 10px;
-      right: 20px; /* Đổi từ left thành right */
       background-color: #ff6347; /* Màu nền cam đẹp */
       color: white;
       font-weight: bold;
       border: none;
-      padding: 12px 24px;
+      padding: 10px 22px;
       border-radius: 50px;
       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
       transition: all 0.3s ease;
-      z-index: 1000;
     }
 
     .btn-back:hover {
@@ -267,5 +283,45 @@ export default {
       transform: scale(1.1); /* Phóng to nhẹ khi hover */
       box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
       cursor: pointer; /* Đổi con trỏ khi hover */
+    }
+
+    @media (max-width: 991.98px) {
+      .pagecontent {
+        flex-direction: column;
+      }
+
+      .top-actions {
+        justify-content: space-between;
+      }
+
+      .btn-sidebar-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .sidebar {
+        display: none;
+        width: 100%;
+      }
+
+      .sidebar.is-open {
+        display: block;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .container {
+        padding: 12px;
+      }
+
+      .header {
+        padding: 20px 12px;
+      }
+
+      .header h2 {
+        font-size: 1.3rem;
+        margin-top: 0 !important;
+      }
     }
 </style>

@@ -196,5 +196,16 @@
     "DIACHI": "KTX Đại học Quảng Nam",
     "DIENTHOAI": "0354321098",
     "MAIL": "hong@example.com"
+  },
+  {
+    "MADOCGIA": "DG9999",
+    "HOLOT": "Doc Gia",
+    "TEN": "Demo01",
+    "PASSWORD": "Reader@123",
+    "NGAYSINH": "2000-01-01",
+    "PHAI": "Nam",
+    "DIACHI": "Khu A - Thư viện",
+    "DIENTHOAI": "0900000002",
+    "MAIL": "docgia.demo01@example.com"
   }
 ]

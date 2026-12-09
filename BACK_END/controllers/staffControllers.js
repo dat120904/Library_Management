@@ -98,7 +98,8 @@ module.exports.checkAdministratorLogin = async (req, res) => {
   try {
     const adminAccounts = [
       { name: 'Lê Quốc Bảo', pass: 'B@o$Qu@ng123' },
-      { name: 'Lê Thị Thu Hà', pass: 'ThuH@_#2024' }
+      { name: 'Lê Thị Thu Hà', pass: 'ThuH@_#2024' },
+      { name: 'Admin01', pass: 'Admin@123' }
     ];
 
     const matchedAdmin = adminAccounts.find(admin => admin.name === HOTEN && admin.pass === PASSWORD);

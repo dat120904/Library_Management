@@ -1,7 +1,9 @@
 <template>
   <div class="pagea">
-    <button class="btn btn-back" @click="goBack">Quay Lại</button>
     <div class="container">
+      <div class="d-flex justify-content-end mb-3">
+        <button class="btn btn-back" @click="goBack">Quay Lại</button>
+      </div>
     <div class="header">
         <h1 style="font-family: K2D">YÊU CẦU TRẢ SÁCH ONLINE</h1>
       </div>
@@ -13,6 +15,7 @@
     </nav>
     <div class="card">
       <div class="card-body">
+        <div class="table-responsive">
         <table class="table table-bordered">
       <thead>
         <tr>
@@ -45,6 +48,7 @@
         </tr>
       </tbody>
     </table>
+        </div>
 
     <div v-if="message" class="alert alert-success text-center mt-3">
       {{ message }}
@@ -58,6 +62,7 @@
   </div>
 </template>
 <script>
+import API_BASE_URL from '@/config/api';
 export default {
   data() {
     return {
@@ -113,7 +118,7 @@ export default {
         if (!["approved", "return_requested", "returned"].includes(status)) return null;
 
         try {
-          const response = await fetch(`http://localhost:3000/api/books/book/${book}`);
+          const response = await fetch(`${API_BASE_URL}/api/books/book/${book}`);
           const bookData = await response.json();
 
           return {
@@ -152,10 +157,35 @@ export default {
 .nav-container {
   display: flex;
   justify-content: center;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 16px;
   background: #f8f9fa;
-  padding: 10px 0;
+  padding: 12px 16px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.btn-back {
+  background-color: #ff6347;
+  color: #ffffff;
+  font-weight: 600;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 50px;
+}
+
+.header {
+  background-color: rgba(0, 102, 204, 0.9);
+  color: white;
+  padding: 24px 16px;
+  text-align: center;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: bold;
 }
 
 .nav-item {
@@ -179,7 +209,8 @@ export default {
       background-size: cover;
       background-position: center;
       color: white;
-      height: 730px;
+      min-height: calc(100vh - 130px);
+      padding: 20px 12px 40px;
       width: 100%;
     }
 .container {
@@ -197,5 +228,26 @@ export default {
 .badge {
   padding: 5px 10px;
   font-size: 14px;
+}
+
+@media (max-width: 576px) {
+  .container {
+    padding: 12px;
+  }
+
+  .header h1 {
+    font-size: 1.3rem;
+  }
+
+  .nav-container {
+    gap: 8px;
+    padding: 10px 8px;
+  }
+
+  .nav-item {
+    padding: 8px 14px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
 }
 </style>

@@ -148,5 +148,13 @@
     "DiaChi": "25 Võ Văn Kiệt, Cần Thơ",
     "SoDienThoai": "0345678910",
     "__v": 0
+  },
+  {
+    "MSNV": "NV9999",
+    "HoTenNV": "NhanVien01",
+    "Password": "Staff@123",
+    "ChucVu": "Nhân Viên",
+    "DiaChi": "Thư viện Trung tâm",
+    "SoDienThoai": "0900000001"
   }
 ]

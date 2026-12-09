@@ -1,26 +1,47 @@
 <template>
   <header class="navbar">
-    <div class="logo" @click="$router.push('/')" style="cursor: pointer;">
-      <img src="@/assets/logo.png" alt="Logo" />
-      <span class="brand">sachweb<span class="red">.vn</span></span>
+    <div class="navbar-top">
+      <div class="logo" @click="navigateTo('/')" style="cursor: pointer;">
+        <img src="@/assets/logo.png" alt="Logo" />
+        <span class="brand">ngân hàng sách</span>
+      </div>
+
+      <button
+        class="menu-toggle"
+        type="button"
+        @click="isMenuOpen = !isMenuOpen"
+        :aria-expanded="isMenuOpen"
+        aria-label="Mở menu điều hướng"
+      >
+        <i :class="isMenuOpen ? 'fas fa-times' : 'fas fa-bars'"></i>
+      </button>
     </div>
 
-    <nav class="nav-links">
-      <a href="#" @click.prevent="$router.push('/')">Trang chủ</a>
-      <a href="#" class="nav-rules-btn" @click.prevent="showRulesModal = true">
-        <i class="fas fa-book-open"></i> Nội quy hệ thống
-      </a>
-      <a href="#" @click.prevent>Giới thiệu</a>
-      <a href="#" @click.prevent>Tin tức</a>
-      <a href="#" @click.prevent>Liên hệ</a>
-    </nav>
+    <div class="navbar-collapse-custom" :class="{ 'is-open': isMenuOpen }">
+      <nav class="nav-links">
+        <a href="#" @click.prevent="navigateTo('/')">Trang chủ</a>
+        <a
+          href="#"
+          class="nav-rules-btn"
+          :class="{ 'is-active': showRulesModal }"
+          @click.prevent="openRulesModal"
+        >
+          <i class="fas fa-book-open"></i> Nội quy hệ thống
+        </a>
+        <a href="#" @click.prevent="isMenuOpen = false">Giới thiệu</a>
+        <a href="#" @click.prevent="isMenuOpen = false">Tin tức</a>
+        <a
+          href="#"
+          class="nav-contact-btn"
+          :class="{ 'is-active': showContactModal }"
+          @click.prevent="openContactModal"
+        >
+          Liên hệ
+        </a>
+      </nav>
 
-    <div class="search-bar">
-      <input type="text" placeholder="Nhập từ khóa" />
-      <span class="search-icon">🔍</span>
-    </div>
-
-    <div class="auth-cart">
+      <div class="auth-cart">
+      </div>
     </div>
 
     <!-- Modal Popup Nội Quy Hệ Thống -->
@@ -61,6 +82,45 @@
         </div>
       </div>
     </transition>
+
+    <!-- Modal Popup Liên Hệ -->
+    <transition name="fade">
+      <div v-if="showContactModal" class="modal-overlay" @click.self="showContactModal = false">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h3><i class="fas fa-address-book"></i> THÔNG TIN LIÊN HỆ</h3>
+            <button class="btn-close-modal" @click="showContactModal = false">&times;</button>
+          </div>
+          <div class="modal-body">
+            <ul class="rules-list">
+              <li>
+                <div class="rule-icon"><i class="fas fa-map-marker-alt"></i></div>
+                <div class="rule-text"><strong>Địa chỉ:</strong> Khu II, Đường 3/2, P. Xuân Khánh, Q. Ninh Kiều, TP. Cần Thơ</div>
+              </li>
+              <li>
+                <div class="rule-icon"><i class="fas fa-phone-alt"></i></div>
+                <div class="rule-text"><strong>Hotline hỗ trợ:</strong> (0292) 3831 530 - 0901 234 567</div>
+              </li>
+              <li>
+                <div class="rule-icon"><i class="fas fa-envelope"></i></div>
+                <div class="rule-text"><strong>Email:</strong> hotro@nganhangsach.vn</div>
+              </li>
+              <li>
+                <div class="rule-icon"><i class="fas fa-clock"></i></div>
+                <div class="rule-text"><strong>Giờ làm việc:</strong> Thứ 2 – Thứ 7 (07:30 – 17:00)</div>
+              </li>
+              <li>
+                <div class="rule-icon"><i class="fas fa-headset"></i></div>
+                <div class="rule-text"><strong>Bộ phận hỗ trợ:</strong> Phòng Quản lý Thư viện &amp; Mượn trả sách</div>
+              </li>
+            </ul>
+          </div>
+          <div class="modal-footer">
+            <button class="btn-confirm" @click="showContactModal = false">Đóng</button>
+          </div>
+        </div>
+      </div>
+    </transition>
   </header>
 </template>
 
@@ -69,8 +129,24 @@ export default {
   name: 'AppHeader',
   data() {
     return {
-      showRulesModal: false
+      showRulesModal: false,
+      showContactModal: false,
+      isMenuOpen: false
     };
+  },
+  methods: {
+    navigateTo(path) {
+      this.isMenuOpen = false;
+      this.$router.push(path);
+    },
+    openRulesModal() {
+      this.isMenuOpen = false;
+      this.showRulesModal = true;
+    },
+    openContactModal() {
+      this.isMenuOpen = false;
+      this.showContactModal = true;
+    }
   }
 }
 </script>
@@ -84,10 +160,36 @@ export default {
   background-color: #ffffff;
   border-bottom: 1px solid #eaeaea;
   flex-wrap: wrap;
+  gap: 1rem;
   font-family: 'K2D', sans-serif;
   position: relative;
   z-index: 100;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.navbar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.menu-toggle {
+  display: none;
+  background: #f0f7ff;
+  border: 1px solid #b8daff;
+  color: #0066cc;
+  font-size: 1.25rem;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.navbar-collapse-custom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  gap: 1rem;
 }
 
 .logo {
@@ -134,43 +236,16 @@ export default {
 }
 
 .nav-rules-btn {
-  color: #0066cc !important;
-  background-color: #e6f2ff;
-  border: 1px solid #b8daff;
+  color: #374151;
+  background-color: transparent;
+  border: 1px solid transparent;
 }
 
-.nav-rules-btn:hover {
+.nav-rules-btn:hover,
+.nav-rules-btn.is-active {
   background-color: #0066cc !important;
   color: #ffffff !important;
-}
-
-.search-bar {
-  display: flex;
-  align-items: center;
-  border: 1px solid #d1d5db;
-  border-radius: 25px;
-  padding: 0.35rem 0.9rem;
-  background-color: #f9fafb;
-  transition: all 0.2s ease;
-}
-
-.search-bar:focus-within {
-  border-color: #007bff;
-  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
-  background-color: #fff;
-}
-
-.search-bar input {
-  border: none;
-  outline: none;
-  background: transparent;
-  padding: 0.2rem 0.4rem;
-  font-size: 15px;
-}
-
-.search-icon {
-  color: #6b7280;
-  cursor: pointer;
+  border-color: #0066cc;
 }
 
 /* Modal Styling */
@@ -191,8 +266,11 @@ export default {
 
 .modal-card {
   background: rgba(255, 255, 255, 0.95);
-  width: 90%;
+  width: 92%;
   max-width: 540px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
   border-radius: 20px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
   border: 1px solid rgba(255, 255, 255, 0.8);
@@ -237,6 +315,7 @@ export default {
 
 .modal-body {
   padding: 24px;
+  overflow-y: auto;
 }
 
 .rules-list {
@@ -312,6 +391,78 @@ export default {
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
+  }
+}
+
+@media (max-width: 991.98px) {
+  .navbar {
+    padding: 0.75rem 1.25rem;
+  }
+
+  .navbar-top {
+    width: 100%;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .navbar-collapse-custom {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    padding-top: 0.75rem;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .navbar-collapse-custom.is-open {
+    display: flex;
+  }
+
+  .nav-links {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .nav-links a {
+    display: block;
+    text-align: left;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .navbar {
+    padding: 0.65rem 1rem;
+  }
+
+  .logo img {
+    width: 42px;
+    height: 42px;
+  }
+
+  .brand {
+    font-size: 1.2rem;
+  }
+
+  .modal-header {
+    padding: 16px 18px;
+  }
+
+  .modal-header h3 {
+    font-size: 1.05rem;
+  }
+
+  .modal-body {
+    padding: 16px;
+  }
+
+  .rules-list li {
+    padding: 10px 12px;
+    font-size: 14px;
   }
 }
 </style>

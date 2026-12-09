@@ -158,4 +158,33 @@ export default {
     transform: translateY(0);
   }
 }
+
+@media (max-width: 575.98px) {
+  .page {
+    padding: 24px 12px;
+    min-height: calc(100vh - 120px);
+  }
+
+  .card {
+    padding: 28px 18px;
+    border-radius: 18px;
+  }
+
+  .welcome-box {
+    padding: 16px 12px;
+  }
+
+  .welcome-title {
+    font-size: 17px;
+  }
+
+  .welcome-subtitle {
+    font-size: 13px;
+  }
+
+  .btn {
+    font-size: 15px;
+    padding: 12px 16px;
+  }
+}
 </style>

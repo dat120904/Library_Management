@@ -11,11 +11,39 @@
       <div class="nav-item" @click="Onlie">Thư viện Online</div>
     </nav>
 
-    <button class="btn btn-back" @click="goBack">Trở lại</button>
+    <div class="d-flex justify-content-end px-3 pt-3">
+      <button class="btn btn-back" @click="goBack">Trở lại</button>
+    </div>
 
-    <section class="container my-5">
-      <div class="row g-4">
-        <div v-for="book in paginatedBooks" :key="book.MASACH" class="col-md-4">
+    <section class="container my-4">
+      <!-- Thanh tìm kiếm sách -->
+      <div class="library-search-wrapper mb-4">
+        <div class="library-search-bar">
+          <i class="fas fa-search search-icon"></i>
+          <input
+            type="text"
+            v-model.trim="searchQuery"
+            placeholder="Tìm kiếm theo tên sách, tác giả, mã sách hoặc NXB..."
+            aria-label="Tìm kiếm sách"
+          />
+          <button
+            v-if="searchQuery"
+            type="button"
+            class="btn-clear-search"
+            @click="searchQuery = ''"
+            aria-label="Xóa từ khóa"
+          >
+            &times;
+          </button>
+        </div>
+      </div>
+
+      <div v-if="filteredBooks.length === 0" class="alert alert-warning text-center">
+        Không tìm thấy sách phù hợp với từ khóa "{{ searchQuery }}".
+      </div>
+
+      <div v-else class="row g-4">
+        <div v-for="book in paginatedBooks" :key="book.MASACH" class="col-12 col-md-6 col-lg-4">
           <div class="card book-card">
             <div class="card-body d-flex">
               <!-- Hình ảnh sách -->
@@ -45,7 +73,7 @@
         </div>
       </div>
 
-      <div class="d-flex justify-content-center mt-4">
+      <div class="d-flex justify-content-center flex-wrap gap-2 mt-4">
         <button v-for="page in totalPages" :key="page" class="btn btn-outline-primary mx-1" @click="setPage(page)">
           {{ page }}
         </button>
@@ -54,8 +82,8 @@
 
     <section class="container my-5">
       <h2 class="text-center mb-4">Đăng Ký Mượn Sách</h2>
-      <div style="padding-left: 550px;">
-        <form @submit.prevent="borrowBooks" style="width: 155px; padding-bottom: 15px; padding-top: 15px;">
+      <div class="d-flex justify-content-center">
+        <form @submit.prevent="borrowBooks" class="borrow-form">
           <button type="submit" class="btn btn-primary w-100">Mượn Sách</button>
         </form>
       </div>
@@ -69,6 +97,7 @@
 </template>
 
 <script>
+import API_BASE_URL from '@/config/api';
 export default {
   data() {
     return {
@@ -78,21 +107,39 @@ export default {
       currentPage: 1,
       borrowMessage: '',
       showMenu: false,
+      searchQuery: '',
     };
   },
+  watch: {
+    searchQuery() {
+      this.currentPage = 1;
+    }
+  },
   computed: {
+    filteredBooks() {
+      const q = this.searchQuery.toLowerCase();
+      if (!q) return this.books;
+      return this.books.filter((book) => {
+        return (
+          (book.TENSACH && book.TENSACH.toLowerCase().includes(q)) ||
+          (book.TACGIA && book.TACGIA.toLowerCase().includes(q)) ||
+          (book.MASACH && book.MASACH.toLowerCase().includes(q)) ||
+          (book.NHAXUATBAN && String(book.NHAXUATBAN).toLowerCase().includes(q))
+        );
+      });
+    },
     totalPages() {
-      return Math.ceil(this.books.length / this.booksPerPage);
+      return Math.ceil(this.filteredBooks.length / this.booksPerPage);
     },
     paginatedBooks() {
       const start = (this.currentPage - 1) * this.booksPerPage;
-      return this.books.slice(start, start + this.booksPerPage);
+      return this.filteredBooks.slice(start, start + this.booksPerPage);
     }
   },
   methods: {
     async fetchBooks() {
       try {
-        const response = await fetch('http://localhost:3000/api/books/');
+        const response = await fetch(`${API_BASE_URL}/api/books/`);
         if (!response.ok) throw new Error("Lỗi tải sách!");
         this.books = await response.json();
       } catch (error) {
@@ -119,7 +166,7 @@ export default {
   console.log("Dữ liệu lưu trong localStorage:", borrowedBooks);
 
   try {
-    const response = await fetch("http://localhost:3000/api/borrow", {
+    const response = await fetch(`${API_BASE_URL}/api/borrow`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ MASACH: this.selectedBooks })
@@ -176,10 +223,27 @@ export default {
 .nav-container {
   display: flex;
   justify-content: center;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 16px;
   background: #f8f9fa;
-  padding: 10px 0;
+  padding: 12px 16px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.borrow-form {
+  width: 100%;
+  max-width: 220px;
+  padding: 12px 0 16px;
+}
+
+.btn-back {
+  background-color: #ff6347;
+  color: #ffffff;
+  font-weight: 600;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 50px;
+  transition: all 0.2s ease;
 }
 
 .nav-item {
@@ -344,6 +408,57 @@ export default {
   accent-color: #ccc;
 }
 
+.library-search-wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.library-search-bar {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 560px;
+  border: 2px solid #cbd5e1;
+  border-radius: 50px;
+  padding: 0.45rem 1rem;
+  background-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.library-search-bar:focus-within {
+  border-color: #007bff;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+}
+
+.library-search-bar .search-icon {
+  color: #64748b;
+  margin-right: 0.6rem;
+}
+
+.library-search-bar input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  font-size: 15px;
+  min-width: 0;
+}
+
+.btn-clear-search {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 20px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.btn-clear-search:hover {
+  color: #dc3545;
+}
+
 /* Nút phân trang */
 .btn-outline-primary {
   border-radius: 50px;
@@ -353,6 +468,17 @@ export default {
 
 /* Responsive ảnh & thẻ sách */
 @media (max-width: 576px) {
+  .nav-container {
+    gap: 8px;
+    padding: 10px 8px;
+  }
+
+  .nav-item {
+    padding: 8px 14px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+
   .card-body.d-flex {
     flex-direction: column;
     align-items: center;

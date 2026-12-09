@@ -1,7 +1,7 @@
 <template>
   <div class="page">
-    <div class="container d-flex justify-content-center align-items-center vh-100">
-    <button class="btn btn-primary position-absolute top-0 end-0 m-3" @click="goBack">Trở lại Trang Chủ</button>
+    <button class="btn btn-primary btn-back" @click="goBack">Trở lại Trang Chủ</button>
+    <div class="container d-flex justify-content-center align-items-center">
     <div class="card" style="width: 100%; max-width: 400px;">
       <div class="card-body">
         <h3 class="card-title text-center mb-4">ĐĂNG NHẬP ĐỌC GIẢ</h3>
@@ -23,6 +23,7 @@
 </template>
 
 <script>
+import API_BASE_URL from '@/config/api';
 export default {
   data() {
     return {
@@ -33,7 +34,7 @@ export default {
   methods: {
     async login() {
       try {
-        const response = await fetch("http://localhost:3000/api/reader/login", {
+        const response = await fetch(`${API_BASE_URL}/api/reader/login`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
@@ -68,7 +69,8 @@ export default {
       background: url('https://reviewedu.net/wp-content/uploads/2021/08/dai-hoc-can-tho-ctu1-1.jpg') 
                 no-repeat center center fixed;
       background-size: cover;
-      height: 100vh;
+      min-height: calc(100vh - 130px);
+      padding: 72px 16px 32px;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -107,10 +109,29 @@ export default {
     /* Nút trở lại ở góc trên phải */
     .btn-back {
       position: absolute;
-      top: 20px;
-      right: 20px;
+      top: 16px;
+      right: 16px;
       background-color: #007bff;
       border-color: #007bff;
+      color: #ffffff;
+    }
+
+    @media (max-width: 575.98px) {
+      .page {
+        padding: 68px 12px 24px;
+      }
+
+      .btn-back {
+        top: 12px;
+        right: 12px;
+        font-size: 14px;
+        padding: 6px 12px;
+      }
+
+      .form-control {
+        font-size: 16px;
+        padding: 10px;
+      }
     }
 
     .btn-back:hover {

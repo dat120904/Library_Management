@@ -1,7 +1,7 @@
 <template>
   <div class="page">
     <!-- Sidebar Menu -->
-    <div class="sidebar">
+    <div class="sidebar" :class="{ 'is-open': isSidebarOpen }">
       <h2>MENU</h2>
       <p @click="BOOK_LOAN_REGISTRATION_FORM"><i class="fas fa-book"></i> ĐƠN ĐĂNG KÝ MƯỢN SÁCH</p>
       <p @click="SEARCH_FOR_BOOK_BORROWER_INFORMATION"><i class="fas fa-search"></i> TÌM KIẾM THÔNG TIN NGƯỜI MƯỢN SÁCH</p>
@@ -11,8 +11,12 @@
     </div>
     <!-- Main Content -->
     <div class="content">
-      <!-- Nút trở lại -->
-      <button class="btn btn-back" @click="goBack">Đăng Xuất</button>
+      <div class="top-actions">
+        <button type="button" class="btn btn-sidebar-toggle" @click="isSidebarOpen = !isSidebarOpen">
+          <i class="fas fa-bars"></i> Menu
+        </button>
+        <button class="btn btn-back" @click="goBack">Đăng Xuất</button>
+      </div>
       <div class="header">
         <h1 style="font-family: K2D">DANH SÁCH ĐƠN ĐĂNG KÝ MƯỢN SÁCH</h1>
       </div>
@@ -24,6 +28,7 @@
 
       <div class="card" v-else>
         <div class="card-body">
+          <div class="table-responsive">
           <table class="table table-striped table-hover">
             <thead>
               <tr>
@@ -64,6 +69,7 @@
               </tr>
             </tbody>
           </table>
+          </div>
         </div>
       </div>
 
@@ -78,12 +84,14 @@
 </template>
 
 <script>
+import API_BASE_URL from '@/config/api';
 export default {
   data() {
      return {
       borrowedBooks: [], // Danh sách sách đã mượn
       currentPage: 1, // Trang hiện tại
       itemsPerPage: 5, // Số mục trên mỗi trang
+      isSidebarOpen: false,
     };
   },
   async created() {
@@ -138,7 +146,7 @@ export default {
     // Lấy thông tin chi tiết sách từ API
     async getBookDetails(MASACH) {
       try {
-        const response = await fetch(`http://localhost:3000/api/books/book/${MASACH}`);
+        const response = await fetch(`${API_BASE_URL}/api/books/book/${MASACH}`);
         if (!response.ok) {
           console.error("Lỗi:", response.status, response.statusText);
           return null;
@@ -210,7 +218,7 @@ export default {
     // Cập nhật số lượng sách trong kho
     async updateBookStock(MASACH) {
       try {
-        const response = await fetch(`http://localhost:3000/api/books/update-stock/${MASACH}`, {
+        const response = await fetch(`${API_BASE_URL}/api/books/update-stock/${MASACH}`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -238,7 +246,8 @@ export default {
       background-size: cover;
       background-position: center;
       color: white;
-      height: 1100px;
+      min-height: calc(100vh - 130px);
+      display: flex;
     }
 
     .header {
@@ -308,16 +317,12 @@ export default {
 
     /* Sidebar */
     .sidebar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 100%;
-      width: 250px;
+      width: 260px;
+      flex-shrink: 0;
       background-color: #0066cc;
-      padding-top: 20px;
+      padding: 20px 10px;
       font-family: "K2D";
       transition: all 0.3s ease;
-      z-index: 999; /* Đảm bảo sidebar nằm trên các phần khác */
     }
 
     .sidebar h2 {
@@ -378,9 +383,28 @@ export default {
     }
 
     .content {
-      margin-left: 270px; /* Khoảng cách từ sidebar */
+      flex: 1;
+      min-width: 0;
       padding: 20px;
       transition: all 0.3s ease;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .btn-sidebar-toggle {
+      display: none;
+      background-color: #0066cc;
+      color: #ffffff;
+      font-weight: bold;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 50px;
     }
 
     .content h1 {
@@ -436,18 +460,14 @@ export default {
     }
     /* Nút trở lại */
     .btn-back {
-      position: fixed;
-      top: 10px;
-      right: 20px; /* Đổi từ left thành right */
       background-color: #ff6347; /* Màu nền cam đẹp */
       color: white;
       font-weight: bold;
       border: none;
-      padding: 12px 24px;
+      padding: 10px 22px;
       border-radius: 50px;
       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
       transition: all 0.3s ease;
-      z-index: 1000;
     }
 
     .btn-back:hover {
@@ -639,5 +659,50 @@ export default {
 
 .messenger-icon:hover {
   box-shadow: 0 0 20px rgba(0, 120, 255, 1);
+}
+
+@media (max-width: 991.98px) {
+  .page {
+    flex-direction: column;
+  }
+
+  .top-actions {
+    justify-content: space-between;
+  }
+
+  .btn-sidebar-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sidebar {
+    display: none;
+    width: 100%;
+  }
+
+  .sidebar.is-open {
+    display: block;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .content {
+    padding: 12px;
+  }
+
+  .header {
+    padding: 20px 12px;
+  }
+
+  .content h1 {
+    font-size: 1.35rem;
+    margin-bottom: 0;
+  }
+
+  .pagination {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 }
 </style>

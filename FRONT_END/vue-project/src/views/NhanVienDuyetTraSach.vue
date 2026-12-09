@@ -1,7 +1,7 @@
 <template>
 <div class="pagea">
     <!-- Sidebar Menu -->
-    <div class="sidebar">
+    <div class="sidebar" :class="{ 'is-open': isSidebarOpen }">
       <h2>MENU</h2>
       <p @click="BOOK_LOAN_REGISTRATION_FORM"><i class="fas fa-book"></i> ĐƠN ĐĂNG KÝ MƯỢN SÁCH</p>
       <p @click="SEARCH_FOR_BOOK_BORROWER_INFORMATION"><i class="fas fa-search"></i> TÌM KIẾM THÔNG TIN NGƯỜI MƯỢN SÁCH</p>
@@ -11,11 +11,17 @@
     </div>
 
     <div class="container">
-    <button class="btn btn-back" @click="goBack">Đăng Xuất</button>
+      <div class="top-actions">
+        <button type="button" class="btn btn-sidebar-toggle" @click="isSidebarOpen = !isSidebarOpen">
+          <i class="fas fa-bars"></i> Menu
+        </button>
+        <button class="btn btn-back" @click="goBack">Đăng Xuất</button>
+      </div>
       <div class="header">
         <h1 style="font-family: K2D">DANH SÁCH YÊU CẦU DUYỆT TRẢ</h1>
       </div>
 
+    <div class="table-responsive">
     <table class="table table-bordered">
       <thead>
         <tr>
@@ -44,6 +50,7 @@
         </tr>
       </tbody>
     </table>
+    </div>
 
     <div v-if="message" class="alert alert-success text-center mt-3">
       {{ message }}
@@ -54,12 +61,14 @@
 </template>
 
 <script>
+import API_BASE_URL from '@/config/api';
 export default {
   data() {
     return {
       evenIndexBooks: [], // Danh sách trạng thái mượn sách
       returnRequestedBooks: [], // Danh sách sách có trạng thái "return_requested"
-      message: ""
+      message: "",
+      isSidebarOpen: false
     };
   },
   created() {
@@ -82,7 +91,7 @@ export default {
       // Lấy chi tiết sách từ API
       const bookDetailsPromises = bookIds.map(async (bookId) => {
         try {
-          const response = await fetch(`http://localhost:3000/api/books/book/${bookId}`);
+          const response = await fetch(`${API_BASE_URL}/api/books/book/${bookId}`);
           const bookData = await response.json();
 
           return {
@@ -133,7 +142,7 @@ export default {
 
         // Gọi API cập nhật kho sách (cộng thêm 1)
         try {
-          const response = await fetch(`http://localhost:3000/api/books/update-stock/${bookID}`, {
+          const response = await fetch(`${API_BASE_URL}/api/books/update-stock/${bookID}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ change: 1 }) // Cộng thêm 1 sách vào kho
@@ -161,17 +170,16 @@ export default {
 .pagea {
   background: linear-gradient(135deg, rgba(0, 102, 204, 0.8), rgba(0, 102, 204, 0.2));
   color: white;
-  min-height: 100vh;
+  min-height: calc(100vh - 130px);
   display: flex;
 }
 
 /* Sidebar */
 .sidebar {
-  width: 250px;
+  width: 260px;
+  flex-shrink: 0;
   background: #0066cc;
-  padding: 20px;
-  position: fixed;
-  height: 100%;
+  padding: 20px 10px;
   transition: 0.3s;
 }
 
@@ -197,9 +205,50 @@ export default {
 
 /* Nội dung */
 .container {
-  margin-left: 270px;
-  padding: 20px;
   flex: 1;
+  min-width: 0;
+  padding: 20px;
+  max-width: 100%;
+}
+
+.top-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.btn-sidebar-toggle {
+  display: none;
+  background-color: #0066cc;
+  color: #ffffff;
+  font-weight: bold;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 50px;
+}
+
+.btn-back {
+  background-color: #ff6347;
+  color: white;
+  font-weight: bold;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 50px;
+}
+
+.header {
+  background-color: rgba(0, 102, 204, 0.9);
+  color: white;
+  padding: 24px 16px;
+  text-align: center;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.header h1 {
+  margin: 0;
 }
 
 h2.text-center {
@@ -244,6 +293,45 @@ h2.text-center {
 
 .btn-success:hover {
   background: #218838;
+}
+
+@media (max-width: 991.98px) {
+  .pagea {
+    flex-direction: column;
+  }
+
+  .top-actions {
+    justify-content: space-between;
+  }
+
+  .btn-sidebar-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sidebar {
+    display: none;
+    width: 100%;
+  }
+
+  .sidebar.is-open {
+    display: block;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .container {
+    padding: 12px;
+  }
+
+  .header {
+    padding: 18px 12px;
+  }
+
+  .header h1 {
+    font-size: 1.35rem;
+  }
 }
 
 

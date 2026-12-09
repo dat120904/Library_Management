@@ -1,7 +1,7 @@
 <template>
   <div class="pagecontent">
     <!-- Sidebar -->
-    <div class="sidebar">
+    <div class="sidebar" :class="{ 'is-open': isSidebarOpen }">
       <h3 class="text-white text-center">MENU</h3>
       <p @click="ADD_NEW_STAFF"><i class="fas fa-user"></i> THÊM NHÂN SỰ MỚI</p>
       <p @click="ADD_NEW_BOOK"><i class="fas fa-book"></i> THÊM SÁCH MỚI</p>
@@ -11,8 +11,12 @@
 
     <!-- Content -->
     <div class="content">
-      <!-- Nút trở lại -->
-      <button class="btn btn-back" @click="goBack">Đăng Xuất</button>
+      <div class="top-actions">
+        <button type="button" class="btn btn-sidebar-toggle" @click="isSidebarOpen = !isSidebarOpen">
+          <i class="fas fa-bars"></i> Menu
+        </button>
+        <button class="btn btn-back" @click="goBack">Đăng Xuất</button>
+      </div>
       <div class="header">
         <h1>THÊM NHÀ XUẤT BẢN MỚI</h1>
       </div>
@@ -50,6 +54,7 @@
         />
       </div>
 
+      <div class="table-responsive">
       <table class="table table-striped">
         <thead style="background-color: rgb(0, 136, 255);">
           <tr>
@@ -66,9 +71,10 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <!-- Pagination -->
-      <div class="pagination justify-content-center">
+      <div class="pagination justify-content-center flex-wrap gap-1">
         <button
           v-for="page in totalPages"
           :key="page"
@@ -87,6 +93,7 @@
 </template>
 
 <script>
+import API_BASE_URL from '@/config/api';
 import * as XLSX from 'xlsx';
 
 export default {
@@ -101,6 +108,7 @@ export default {
       searchQuery: '',
       currentPage: 1,
       publishersPerPage: 5,
+      isSidebarOpen: false,
     };
   },
   computed: {
@@ -127,7 +135,7 @@ export default {
     // Tải danh sách nhà xuất bản từ API
     async loadPublisher() {
       try {
-        const response = await fetch('http://localhost:3000/api/publisher');
+        const response = await fetch(`${API_BASE_URL}/api/publisher`);
         if (response.ok) {
           this.publishersData = await response.json();
         } else {
@@ -140,7 +148,7 @@ export default {
     // Xử lý submit form
     async submitForm() {
       try {
-        const response = await fetch('http://localhost:3000/api/publisher', {
+        const response = await fetch(`${API_BASE_URL}/api/publisher`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -203,21 +211,18 @@ export default {
       font-family: "K2D", sans-serif;
       background-color: #e6f7ff;
       color: #333;
-      height: 1150px;
+      min-height: calc(100vh - 130px);
+      display: flex;
     }
 
     /* Sidebar */
     .sidebar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 100%;
-      width: 250px;
+      width: 260px;
+      flex-shrink: 0;
       background-color: #0066cc;
-      padding-top: 20px;
+      padding: 20px 10px;
       font-family: "K2D";
       transition: all 0.3s ease;
-      z-index: 999; /* Đảm bảo sidebar nằm trên các phần khác */
     }
 
     .sidebar h2 {
@@ -278,9 +283,28 @@ export default {
     }
 
     .content {
-      margin-left: 270px; /* Khoảng cách từ sidebar */
+      flex: 1;
+      min-width: 0;
       padding: 20px;
       transition: all 0.3s ease;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .btn-sidebar-toggle {
+      display: none;
+      background-color: #0066cc;
+      color: #ffffff;
+      font-weight: bold;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 50px;
     }
 
     .content h1 {
@@ -379,18 +403,14 @@ export default {
     }
     /* Nút trở lại */
     .btn-back {
-      position: fixed;
-      top: 10px;
-      right: 20px; /* Đổi từ left thành right */
       background-color: #ff6347; /* Màu nền cam đẹp */
       color: white;
       font-weight: bold;
       border: none;
-      padding: 12px 24px;
+      padding: 10px 22px;
       border-radius: 50px;
       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
       transition: all 0.3s ease;
-      z-index: 1000;
     }
 
     .btn-back:hover {
@@ -402,5 +422,45 @@ export default {
 
     .btn-back:focus {
       outline: none;
+    }
+
+    @media (max-width: 991.98px) {
+      .pagecontent {
+        flex-direction: column;
+      }
+
+      .top-actions {
+        justify-content: space-between;
+      }
+
+      .btn-sidebar-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .sidebar {
+        display: none;
+        width: 100%;
+      }
+
+      .sidebar.is-open {
+        display: block;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .content {
+        padding: 12px;
+      }
+
+      .header {
+        padding: 20px 12px;
+      }
+
+      .content h1 {
+        font-size: 1.35rem;
+        margin-bottom: 0;
+      }
     }
 </style>

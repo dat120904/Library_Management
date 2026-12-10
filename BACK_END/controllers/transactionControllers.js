@@ -34,10 +34,7 @@ module.exports.createTransaction = async (req, res) => {
 module.exports.getAllTransaction = async (req, res) => {
   try {
     const transactionList = await Transaction.find();
-    if (!transactionList || transactionList.length === 0) {
-      return res.status(404).json({ message: 'Không có thông tin nào trong cơ sở dữ liệu.' });
-    }
-    res.status(200).json(transactionList);
+    res.status(200).json(transactionList || []);
   } catch (err) {
     console.error('Lỗi khi lấy danh sách:', err.message);
     res.status(500).json({ message: 'Có lỗi xảy ra khi lấy danh sách thông tin quản lý mượn sách.', error: err.message });

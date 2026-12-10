@@ -80,19 +80,24 @@ module.exports.checkReaderCode = async (req, res) => {
 module.exports.checkReaderLogin = async (req, res) => {
   const { HOLOT, PASSWORD } = req.body; // Tên đầy đủ người dùng nhập vào
 
+  if (!HOLOT || !PASSWORD) {
+    return res.status(400).json({ message: 'Vui lòng nhập đầy đủ họ tên và mật khẩu!' });
+  }
+
   try {
     // Tách tên đầy đủ thành họ lót và tên (dựa trên khoảng trắng)
-    const fullName = HOLOT.trim(); // Đảm bảo không có khoảng trắng thừa
-    const nameParts = fullName.split(' '); // Tách thành mảng các từ
+    const fullName = String(HOLOT).trim(); // Đảm bảo không có khoảng trắng thừa
+    const nameParts = fullName.split(/\s+/); // Tách thành mảng các từ
 
     // Kiểm tra nếu người dùng nhập ít nhất hai phần (họ lót và tên)
     if (nameParts.length < 2) {
       return res.status(400).json({ message: 'Vui lòng nhập đầy đủ họ và tên!' });
     }
 
+    const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     // Tách họ lót và tên:
-    const hoLot = nameParts.slice(0, -1).join(' '); // Họ lót, bao gồm tất cả các từ trước tên cuối cùng
-    const ten = nameParts[nameParts.length - 1]; // Tên, là phần cuối cùng trong mảng
+    const hoLot = escapeRegex(nameParts.slice(0, -1).join(' ')); // Họ lót, bao gồm tất cả các từ trước tên cuối cùng
+    const ten = escapeRegex(nameParts[nameParts.length - 1]); // Tên, là phần cuối cùng trong mảng
 
     // Tìm kiếm người dùng trong CSDL theo họ lót và tên (hỗ trợ không phân biệt hoa thường)
     const reader = await Reader.findOne({

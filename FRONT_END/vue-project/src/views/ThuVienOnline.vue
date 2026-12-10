@@ -6,13 +6,13 @@
 
     <!-- Thanh điều hướng -->
     <nav class="nav-container">
-      <div class="nav-item" @click="goToInfo">Thông Tin</div>
-      <div class="nav-item" @click="returnbook">Trả sách</div>
-      <div class="nav-item" @click="Onlie">Thư viện Online</div>
+      <div class="nav-item" @click="goToInfo">{{ t.readerNavInfo }}</div>
+      <div class="nav-item" @click="returnbook">{{ t.readerNavReturn }}</div>
+      <div class="nav-item" @click="Onlie">{{ t.readerNavLibrary }}</div>
     </nav>
 
-    <div class="d-flex justify-content-end px-3 pt-3">
-      <button class="btn btn-back" @click="goBack">Trở lại</button>
+    <div class="d-flex justify-content-start px-4 pt-3">
+      <button class="btn btn-back" @click="goBack">{{ t.btnBack }}</button>
     </div>
 
     <section class="container my-4">
@@ -47,7 +47,7 @@
           <div class="card book-card">
             <div class="card-body d-flex">
               <!-- Hình ảnh sách -->
-              <div style="flex: 0 0 100px; margin-right: 15px;">
+              <div class="book-cover-wrapper">
                 <img :src="book.LINKANH" alt="Bìa sách" style="width: 100px; height: auto; border-radius: 4px;" />
               </div>
 
@@ -97,10 +97,12 @@
 </template>
 
 <script>
+import { preferences, messages } from '@/config/preferences';
 import API_BASE_URL from '@/config/api';
 export default {
   data() {
     return {
+      preferences,
       books: [],
       selectedBooks: [],
       booksPerPage: 6,
@@ -116,6 +118,9 @@ export default {
     }
   },
   computed: {
+    t() {
+      return messages[this.preferences.lang];
+    },
     filteredBooks() {
       const q = this.searchQuery.toLowerCase();
       if (!q) return this.books;
@@ -467,7 +472,15 @@ export default {
 }
 
 /* Responsive ảnh & thẻ sách */
+.book-cover-wrapper {
+  flex: 0 0 100px;
+  margin-right: 15px;
+}
+
 @media (max-width: 576px) {
+  .book-cover-wrapper {
+    margin-right: 0;
+  }
   .nav-container {
     gap: 8px;
     padding: 10px 8px;

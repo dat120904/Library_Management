@@ -3,11 +3,11 @@
     <!-- Sidebar Menu -->
     <div class="sidebar" :class="{ 'is-open': isSidebarOpen }">
       <h2>MENU</h2>
-      <p @click="BOOK_LOAN_REGISTRATION_FORM"><i class="fas fa-book"></i> ĐƠN ĐĂNG KÝ MƯỢN SÁCH</p>
-      <p @click="SEARCH_FOR_BOOK_BORROWER_INFORMATION"><i class="fas fa-search"></i> TÌM KIẾM THÔNG TIN NGƯỜI MƯỢN SÁCH</p>
-      <p @click="REGISTER_WHEN_COMING_TO_BORROW_BOOKS_IN_PERSON"><i class="fas fa-user-plus"></i> ĐĂNG KÝ KHI ĐẾN MƯỢN SÁCH TRỰC TIẾP</p>
-      <p @click="UPDATEBOOKS"><i class="fas fa-plus"></i> CẬP NHẬT SỐ LƯỢNG SÁCH</p>
-      <p @click="RETURNBOOKS"><i class="fas fa-plus"></i> DUYỆT TRẢ SÁCH</p>
+      <p @click="BOOK_LOAN_REGISTRATION_FORM"><i class="fas fa-book"></i> {{ t.staffNavRequests }}</p>
+      <p @click="SEARCH_FOR_BOOK_BORROWER_INFORMATION"><i class="fas fa-search"></i> {{ t.staffNavSearch }}</p>
+      <p @click="REGISTER_WHEN_COMING_TO_BORROW_BOOKS_IN_PERSON"><i class="fas fa-user-plus"></i> {{ t.staffNavDirectBorrow }}</p>
+      <p @click="UPDATEBOOKS"><i class="fas fa-plus"></i> {{ t.staffNavUpdateStock }}</p>
+      <p @click="RETURNBOOKS"><i class="fas fa-plus"></i> {{ t.staffNavApproveReturn }}</p>
     </div>
     <!-- Main Content -->
     <div class="content">
@@ -15,7 +15,7 @@
         <button type="button" class="btn btn-sidebar-toggle" @click="isSidebarOpen = !isSidebarOpen">
           <i class="fas fa-bars"></i> Menu
         </button>
-        <button class="btn btn-back" @click="goBack">Đăng Xuất</button>
+        <button class="btn btn-back" @click="goBack">{{ t.btnLogout }}</button>
       </div>
       <div class="header">
         <h1 style="font-family: K2D">DANH SÁCH ĐƠN ĐĂNG KÝ MƯỢN SÁCH</h1>
@@ -74,20 +74,22 @@
       </div>
 
       <!-- Phân trang -->
-      <div class="pagination">
-        <button @click="prevPage" :disabled="currentPage === 1">Trang trước</button>
+      <div class="pagination" v-if="totalPages > 0">
+        <button @click="prevPage" :disabled="currentPage <= 1">Trang trước</button>
         <span>Trang {{ currentPage }} / {{ totalPages }}</span>
-        <button @click="nextPage" :disabled="currentPage === totalPages">Trang sau</button>
+        <button @click="nextPage" :disabled="currentPage >= totalPages">Trang sau</button>
       </div>
     </div>
   </div>
 </template>
 
 <script>
+import { preferences, messages } from '@/config/preferences';
 import API_BASE_URL from '@/config/api';
 export default {
   data() {
      return {
+      preferences,
       borrowedBooks: [], // Danh sách sách đã mượn
       currentPage: 1, // Trang hiện tại
       itemsPerPage: 5, // Số mục trên mỗi trang
@@ -98,6 +100,9 @@ export default {
     await this.displayBorrowRequests(); // Tải danh sách đơn mượn khi component được tạo
   },
   computed: {
+    t() {
+      return messages[this.preferences.lang];
+    },
     // Tính toán danh sách sách đã mượn theo trang hiện tại
     paginatedBorrowedBooks() {
       const start = (this.currentPage - 1) * this.itemsPerPage;

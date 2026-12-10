@@ -1,14 +1,26 @@
 <template>
   <footer class="footer">
     <div class="footer-content">
-      <p>&copy; 2025 Library Management System. All Rights Reserved.</p>
+      <p>{{ t.footerRights }}</p>
     </div>
   </footer>
 </template>
 
 <script>
+import { preferences, messages } from '@/config/preferences';
+
 export default {
-  name: "FooterComponent"
+  name: "FooterComponent",
+  data() {
+    return {
+      preferences
+    };
+  },
+  computed: {
+    t() {
+      return messages[this.preferences.lang];
+    }
+  }
 };
 </script>
 

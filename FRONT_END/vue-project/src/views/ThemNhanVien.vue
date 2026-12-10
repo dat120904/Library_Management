@@ -3,10 +3,10 @@
     <!-- Sidebar Menu -->
     <div class="sidebar" :class="{ 'is-open': isSidebarOpen }">
       <h3 class="text-white text-center">MENU</h3>
-      <p @click="ADD_NEW_STAFF"><i class="fas fa-user"></i> THÊM NHÂN SỰ MỚI</p>
-      <p @click="ADD_NEW_BOOK"><i class="fas fa-book"></i> THÊM SÁCH MỚI</p>
-      <p @click="ADD_NEW_READER"><i class="fas fa-id-badge"></i> THÊM ĐỌC GIẢ MỚI</p>
-      <p @click="ADD_NEW_PUBLISHER"><i class="fas fa-industry"></i> THÊM NHÀ XUẤT BẢN MỚI</p>
+      <p @click="ADD_NEW_STAFF"><i class="fas fa-user"></i> {{ t.adminNavStaff }}</p>
+      <p @click="ADD_NEW_BOOK"><i class="fas fa-book"></i> {{ t.adminNavBooks }}</p>
+      <p @click="ADD_NEW_READER"><i class="fas fa-id-badge"></i> {{ t.adminNavReaders }}</p>
+      <p @click="ADD_NEW_PUBLISHER"><i class="fas fa-industry"></i> {{ t.adminNavPublishers }}</p>
     </div>
 
     <!-- Content Section -->
@@ -15,7 +15,7 @@
         <button type="button" class="btn btn-sidebar-toggle" @click="isSidebarOpen = !isSidebarOpen">
           <i class="fas fa-bars"></i> Menu
         </button>
-        <button class="btn btn-back" @click="goBack">Đăng Xuất</button>
+        <button class="btn btn-back" @click="goBack">{{ t.btnLogout }}</button>
       </div>
       <div class="header">
         <h1>THÊM NHÂN SỰ MỚI</h1>
@@ -101,12 +101,14 @@
 </template>
 
 <script>
+import { preferences, messages } from '@/config/preferences';
 import API_BASE_URL from '@/config/api';
 import * as XLSX from 'xlsx';
 
 export default {
   data() {
     return {
+      preferences,
       staffData: {
         MSNV: '',
         HoTenNV: '',
@@ -123,6 +125,9 @@ export default {
     };
   },
   computed: {
+    t() {
+      return messages[this.preferences.lang];
+    },
     filteredStaff() {
       return this.staffList.filter(staff => {
         return (

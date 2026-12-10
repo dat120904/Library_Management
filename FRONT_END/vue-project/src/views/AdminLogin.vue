@@ -63,8 +63,7 @@ export default {
 
 <style scoped>
 .login-container {
-  background: url('https://reviewedu.net/wp-content/uploads/2021/08/dai-hoc-can-tho-ctu1-1.jpg') 
-                no-repeat center center fixed;
+  background: linear-gradient(135deg, rgba(0, 102, 204, 0.85), rgba(0, 102, 204, 0.25));
       background-size: cover;
       min-height: calc(100vh - 130px);
       padding: 72px 16px 32px;
@@ -103,11 +102,11 @@ export default {
       border-color: #004085;
     }
 
-    /* Nút trở lại ở góc trên phải */
+    /* Nút trở lại ở góc trên trái */
     .btn-back {
       position: absolute;
-      top: 16px;
-      right: 16px;
+      top: 20px;
+      left: 32px;
       background-color: #007bff;
       border-color: #007bff;
       color: #ffffff;
@@ -119,8 +118,8 @@ export default {
       }
 
       .btn-back {
-        top: 12px;
-        right: 12px;
+        top: 16px;
+        left: 20px;
         font-size: 14px;
         padding: 6px 12px;
       }

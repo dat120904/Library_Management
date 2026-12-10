@@ -3,10 +3,10 @@
     <!-- Sidebar -->
     <div class="sidebar" :class="{ 'is-open': isSidebarOpen }">
       <h3 class="text-white text-center">MENU</h3>
-      <p @click="navigate('/ThemNhanVien')"><i class="fas fa-user"></i> THÊM NHÂN SỰ MỚI</p>
-      <p @click="navigate('/ThemSach')"><i class="fas fa-book"></i> THÊM SÁCH MỚI</p>
-      <p @click="navigate('/ThemDocGia')"><i class="fas fa-id-badge"></i> THÊM ĐỌC GIẢ MỚI</p>
-      <p @click="navigate('/ThemNhaXuatBan')"><i class="fas fa-industry"></i> THÊM NHÀ XUẤT BẢN MỚI</p>
+      <p @click="navigate('/ThemNhanVien')"><i class="fas fa-user"></i> {{ t.adminNavStaff }}</p>
+      <p @click="navigate('/ThemSach')"><i class="fas fa-book"></i> {{ t.adminNavBooks }}</p>
+      <p @click="navigate('/ThemDocGia')"><i class="fas fa-id-badge"></i> {{ t.adminNavReaders }}</p>
+      <p @click="navigate('/ThemNhaXuatBan')"><i class="fas fa-industry"></i> {{ t.adminNavPublishers }}</p>
     </div>
 
     <!-- Content -->
@@ -15,12 +15,12 @@
         <button type="button" class="btn btn-sidebar-toggle" @click="isSidebarOpen = !isSidebarOpen">
           <i class="fas fa-bars"></i> Menu
         </button>
-        <button class="btn btn-back" @click="logout">Đăng Xuất</button>
+        <button class="btn btn-back" @click="logout">{{ t.btnLogout }}</button>
       </div>
 
       <!-- Header -->
       <div class="header">
-        <h1>THÊM ĐỌC GIẢ MỚI</h1>
+        <h1>THÊM ĐỘC GIẢ MỚI</h1>
       </div>
 
       <!-- Add Reader Form -->
@@ -36,17 +36,17 @@
               :required="field.required"
             />
           </div>
-          <button type="submit" class="btn btn-primary btn-custom">Thêm Đọc Giả</button>
+          <button type="submit" class="btn btn-primary btn-custom">Thêm Độc Giả</button>
         </form>
       </div>
 
       <!-- Reader List -->
-      <h2 class="mt-5">Danh Sách Đọc Giả</h2>
+      <h2 class="mt-5">Danh Sách Độc Giả</h2>
       <input
         type="text"
         v-model="searchQuery"
         class="form-control"
-        placeholder="Tìm kiếm theo ID hoặc tên đọc giả..."
+        placeholder="Tìm kiếm theo ID hoặc tên độc giả..."
       />
 
       <!-- Table -->
@@ -54,7 +54,7 @@
       <table class="table table-striped">
         <thead>
           <tr>
-            <th>MÃ ĐỌC GIẢ</th>
+            <th>MÃ ĐỘC GIẢ</th>
             <th>HỌ VÀ TÊN</th>
             <th>NGÀY SINH</th>
             <th>GIỚI TÍNH</th>
@@ -66,7 +66,7 @@
           <tr v-for="reader in paginatedReaders" :key="reader.MADOCGIA">
             <td>{{ reader.MADOCGIA }}</td>
             <td>{{ reader.HOLOT + ' ' + reader.TEN }}</td>
-            <td>{{ reader.NGAYSINH }}</td>
+            <td>{{ formatDate(reader.NGAYSINH) }}</td>
             <td>{{ reader.PHAI }}</td>
             <td>{{ reader.DIACHI }}</td>
             <td>{{ reader.DIENTHOAI }}</td>
@@ -102,12 +102,14 @@
 </template>
 
 <script>
+import { preferences, messages } from '@/config/preferences';
 import API_BASE_URL from '@/config/api';
 import * as XLSX from 'xlsx';
 
 export default {
   data() {
     return {
+      preferences,
       reader: {
         MADOCGIA: '',
         HOLOT: '',
@@ -118,9 +120,9 @@ export default {
         DIENTHOAI: '',
       },
       readerFields: [
-        { id: 'MADOCGIA', label: 'Mã Đọc Giả', type: 'text', required: true },
-        { id: 'HOLOT', label: 'Họ Đọc Giả', type: 'text', required: true },
-        { id: 'TEN', label: 'Tên Đọc Giả', type: 'text', required: true },
+        { id: 'MADOCGIA', label: 'Mã Độc Giả', type: 'text', required: true },
+        { id: 'HOLOT', label: 'Họ Độc Giả', type: 'text', required: true },
+        { id: 'TEN', label: 'Tên Độc Giả', type: 'text', required: true },
         { id: 'NGAYSINH', label: 'Ngày Sinh', type: 'date', required: true },
         { id: 'PHAI', label: 'Giới tính', type: 'text', required: true },
         { id: 'DIACHI', label: 'Địa Chỉ', type: 'text', required: true },
@@ -134,6 +136,9 @@ export default {
     };
   },
   computed: {
+    t() {
+      return messages[this.preferences.lang];
+    },
     filteredReaders() {
       return this.readers.filter(
         (reader) =>
@@ -150,6 +155,12 @@ export default {
     },
   },
   methods: {
+    formatDate(dateStr) {
+      if (!dateStr) return '';
+      const date = new Date(dateStr);
+      if (isNaN(date.getTime())) return dateStr;
+      return date.toLocaleDateString('vi-VN');
+    },
     async loadReaders() {
       try {
         const response = await fetch(`${API_BASE_URL}/api/reader`);

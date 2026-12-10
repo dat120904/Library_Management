@@ -3,7 +3,7 @@
     <div class="navbar-top">
       <div class="logo" @click="navigateTo('/')" style="cursor: pointer;">
         <img src="@/assets/logo.png" alt="Logo" />
-        <span class="brand">ngân hàng sách</span>
+        <span class="brand">{{ t.brand }}</span>
       </div>
 
       <button
@@ -19,28 +19,56 @@
 
     <div class="navbar-collapse-custom" :class="{ 'is-open': isMenuOpen }">
       <nav class="nav-links">
-        <a href="#" @click.prevent="navigateTo('/')">Trang chủ</a>
+        <a href="#" @click.prevent="navigateTo('/')">{{ t.navHome }}</a>
         <a
           href="#"
           class="nav-rules-btn"
           :class="{ 'is-active': showRulesModal }"
           @click.prevent="openRulesModal"
         >
-          <i class="fas fa-book-open"></i> Nội quy hệ thống
+          <i class="fas fa-book-open"></i> {{ t.navRules }}
         </a>
-        <a href="#" @click.prevent="isMenuOpen = false">Giới thiệu</a>
-        <a href="#" @click.prevent="isMenuOpen = false">Tin tức</a>
+        <a href="#" @click.prevent="isMenuOpen = false">{{ t.navAbout }}</a>
+        <a href="#" @click.prevent="isMenuOpen = false">{{ t.navNews }}</a>
         <a
           href="#"
           class="nav-contact-btn"
           :class="{ 'is-active': showContactModal }"
           @click.prevent="openContactModal"
         >
-          Liên hệ
+          {{ t.navContact }}
         </a>
       </nav>
 
       <div class="auth-cart">
+        <button
+          type="button"
+          class="pref-btn theme-btn"
+          @click="toggleTheme"
+          :title="isDark ? t.themeLight : t.themeDark"
+        >
+          <i :class="isDark ? 'fas fa-sun' : 'fas fa-moon'"></i>
+          <span>{{ isDark ? t.themeLight : t.themeDark }}</span>
+        </button>
+
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button
+            type="button"
+            class="lang-btn"
+            :class="{ active: preferences.lang === 'vi' }"
+            @click="setLang('vi')"
+          >
+            VI
+          </button>
+          <button
+            type="button"
+            class="lang-btn"
+            :class="{ active: preferences.lang === 'en' }"
+            @click="setLang('en')"
+          >
+            EN
+          </button>
+        </div>
       </div>
     </div>
 
@@ -49,35 +77,19 @@
       <div v-if="showRulesModal" class="modal-overlay" @click.self="showRulesModal = false">
         <div class="modal-card">
           <div class="modal-header">
-            <h3><i class="fas fa-scroll"></i> NỘI QUY HỆ THỐNG</h3>
+            <h3><i class="fas fa-scroll"></i> {{ t.rulesTitle }}</h3>
             <button class="btn-close-modal" @click="showRulesModal = false">&times;</button>
           </div>
           <div class="modal-body">
             <ul class="rules-list">
-              <li>
+              <li v-for="(rule, index) in t.rulesList" :key="index">
                 <div class="rule-icon"><i class="fas fa-check-circle"></i></div>
-                <div class="rule-text"><strong>1.</strong> Độc giả phải đăng nhập tài khoản để thực hiện mượn sách.</div>
-              </li>
-              <li>
-                <div class="rule-icon"><i class="fas fa-check-circle"></i></div>
-                <div class="rule-text"><strong>2.</strong> Nhân viên có quyền kiểm tra, duyệt hoặc từ chối các đơn đăng ký mượn.</div>
-              </li>
-              <li>
-                <div class="rule-icon"><i class="fas fa-check-circle"></i></div>
-                <div class="rule-text"><strong>3.</strong> Quản trị viên có toàn quyền quản lý nhân sự, độc giả và danh mục sách.</div>
-              </li>
-              <li>
-                <div class="rule-icon"><i class="fas fa-check-circle"></i></div>
-                <div class="rule-text"><strong>4.</strong> Mỗi độc giả được mượn tối đa 3 quyển sách trong cùng một thời điểm.</div>
-              </li>
-              <li>
-                <div class="rule-icon"><i class="fas fa-check-circle"></i></div>
-                <div class="rule-text"><strong>5.</strong> Độc giả phải hoàn trả sách đúng thời hạn quy định để tránh phí phạt.</div>
+                <div class="rule-text"><strong>{{ index + 1 }}.</strong> {{ rule }}</div>
               </li>
             </ul>
           </div>
           <div class="modal-footer">
-            <button class="btn-confirm" @click="showRulesModal = false">Đã Hiểu</button>
+            <button class="btn-confirm" @click="showRulesModal = false">{{ t.btnGotIt }}</button>
           </div>
         </div>
       </div>
@@ -88,35 +100,35 @@
       <div v-if="showContactModal" class="modal-overlay" @click.self="showContactModal = false">
         <div class="modal-card">
           <div class="modal-header">
-            <h3><i class="fas fa-address-book"></i> THÔNG TIN LIÊN HỆ</h3>
+            <h3><i class="fas fa-address-book"></i> {{ t.contactTitle }}</h3>
             <button class="btn-close-modal" @click="showContactModal = false">&times;</button>
           </div>
           <div class="modal-body">
             <ul class="rules-list">
               <li>
                 <div class="rule-icon"><i class="fas fa-map-marker-alt"></i></div>
-                <div class="rule-text"><strong>Địa chỉ:</strong> Khu II, Đường 3/2, P. Xuân Khánh, Q. Ninh Kiều, TP. Cần Thơ</div>
+                <div class="rule-text"><strong>{{ t.contactAddressLabel }}</strong> {{ t.contactAddress }}</div>
               </li>
               <li>
                 <div class="rule-icon"><i class="fas fa-phone-alt"></i></div>
-                <div class="rule-text"><strong>Hotline hỗ trợ:</strong> (0292) 3831 530 - 0901 234 567</div>
+                <div class="rule-text"><strong>{{ t.contactHotlineLabel }}</strong> (0292) 3831 530 - 0901 234 567</div>
               </li>
               <li>
                 <div class="rule-icon"><i class="fas fa-envelope"></i></div>
-                <div class="rule-text"><strong>Email:</strong> hotro@nganhangsach.vn</div>
+                <div class="rule-text"><strong>{{ t.contactEmailLabel }}</strong> hotro@nganhangsach.vn</div>
               </li>
               <li>
                 <div class="rule-icon"><i class="fas fa-clock"></i></div>
-                <div class="rule-text"><strong>Giờ làm việc:</strong> Thứ 2 – Thứ 7 (07:30 – 17:00)</div>
+                <div class="rule-text"><strong>{{ t.contactHoursLabel }}</strong> {{ t.contactHours }}</div>
               </li>
               <li>
                 <div class="rule-icon"><i class="fas fa-headset"></i></div>
-                <div class="rule-text"><strong>Bộ phận hỗ trợ:</strong> Phòng Quản lý Thư viện &amp; Mượn trả sách</div>
+                <div class="rule-text"><strong>{{ t.contactDeptLabel }}</strong> {{ t.contactDept }}</div>
               </li>
             </ul>
           </div>
           <div class="modal-footer">
-            <button class="btn-confirm" @click="showContactModal = false">Đóng</button>
+            <button class="btn-confirm" @click="showContactModal = false">{{ t.btnClose }}</button>
           </div>
         </div>
       </div>
@@ -125,16 +137,29 @@
 </template>
 
 <script>
+import { preferences, messages, toggleTheme, setLang } from '@/config/preferences';
+
 export default {
   name: 'AppHeader',
   data() {
     return {
+      preferences,
       showRulesModal: false,
       showContactModal: false,
       isMenuOpen: false
     };
   },
+  computed: {
+    t() {
+      return messages[this.preferences.lang];
+    },
+    isDark() {
+      return this.preferences.theme === 'dark';
+    }
+  },
   methods: {
+    toggleTheme,
+    setLang,
     navigateTo(path) {
       this.isMenuOpen = false;
       this.$router.push(path);
@@ -228,6 +253,55 @@ export default {
   transition: all 0.2s ease;
   padding: 6px 12px;
   border-radius: 8px;
+}
+
+.auth-cart {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pref-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 24px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pref-btn:hover {
+  background: #e2e8f0;
+}
+
+.lang-switch {
+  display: inline-flex;
+  border: 1px solid #cbd5e1;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #f8fafc;
+}
+
+.lang-btn {
+  border: none;
+  background: transparent;
+  padding: 9px 15px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lang-btn.active {
+  background: #0066cc;
+  color: #ffffff;
 }
 
 .nav-links a:hover {
@@ -431,6 +505,11 @@ export default {
   .nav-links a {
     display: block;
     text-align: left;
+  }
+
+  .auth-cart {
+    padding-top: 0.5rem;
+    justify-content: flex-start;
   }
 }
 

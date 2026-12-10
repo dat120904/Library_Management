@@ -3,11 +3,11 @@
     <!-- Sidebar Menu -->
     <div class="sidebar" :class="{ 'is-open': isSidebarOpen }">
       <h2>MENU</h2>
-      <p @click="BOOK_LOAN_REGISTRATION_FORM"><i class="fas fa-book"></i> ĐƠN ĐĂNG KÝ MƯỢN SÁCH</p>
-      <p @click="SEARCH_FOR_BOOK_BORROWER_INFORMATION"><i class="fas fa-search"></i> TÌM KIẾM THÔNG TIN NGƯỜI MƯỢN SÁCH</p>
-      <p @click="REGISTER_WHEN_COMING_TO_BORROW_BOOKS_IN_PERSON"><i class="fas fa-user-plus"></i> ĐĂNG KÝ KHI ĐẾN MƯỢN SÁCH TRỰC TIẾP</p>
-      <p @click="UPDATEBOOKS"><i class="fas fa-plus"></i> CẬP NHẬT SỐ LƯỢNG SÁCH</p>
-      <p @click="RETURNBOOKS"><i class="fas fa-plus"></i> DUYỆT TRẢ SÁCH</p>
+      <p @click="BOOK_LOAN_REGISTRATION_FORM"><i class="fas fa-book"></i> {{ t.staffNavRequests }}</p>
+      <p @click="SEARCH_FOR_BOOK_BORROWER_INFORMATION"><i class="fas fa-search"></i> {{ t.staffNavSearch }}</p>
+      <p @click="REGISTER_WHEN_COMING_TO_BORROW_BOOKS_IN_PERSON"><i class="fas fa-user-plus"></i> {{ t.staffNavDirectBorrow }}</p>
+      <p @click="UPDATEBOOKS"><i class="fas fa-plus"></i> {{ t.staffNavUpdateStock }}</p>
+      <p @click="RETURNBOOKS"><i class="fas fa-plus"></i> {{ t.staffNavApproveReturn }}</p>
     </div>
 
     <div class="container">
@@ -15,7 +15,7 @@
         <button type="button" class="btn btn-sidebar-toggle" @click="isSidebarOpen = !isSidebarOpen">
           <i class="fas fa-bars"></i> Menu
         </button>
-        <button class="btn btn-back" @click="goBack">Đăng Xuất</button>
+        <button class="btn btn-back" @click="goBack">{{ t.btnLogout }}</button>
       </div>
       <div class="header">
         <h1 style="font-family: K2D">DANH SÁCH YÊU CẦU DUYỆT TRẢ</h1>
@@ -61,10 +61,12 @@
 </template>
 
 <script>
+import { preferences, messages } from '@/config/preferences';
 import API_BASE_URL from '@/config/api';
 export default {
   data() {
     return {
+      preferences,
       evenIndexBooks: [], // Danh sách trạng thái mượn sách
       returnRequestedBooks: [], // Danh sách sách có trạng thái "return_requested"
       message: "",
@@ -73,6 +75,11 @@ export default {
   },
   created() {
     this.loadData();
+  },
+  computed: {
+    t() {
+      return messages[this.preferences.lang];
+    }
   },
   methods: {
     async loadData() {

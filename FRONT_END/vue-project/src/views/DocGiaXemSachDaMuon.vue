@@ -1,7 +1,7 @@
 <template>
   <div class="page">
     <div class="container">
-      <div class="d-flex justify-content-end mb-3">
+      <div class="d-flex justify-content-start ps-4 mb-3">
         <button class="btn btn-back" @click="goBack">Quay Lại</button>
       </div>
     <div class="header">
@@ -9,8 +9,8 @@
       </div>
       <!-- Thanh điều hướng -->
     <nav class="nav-container">
-      <div class="nav-item" @click="goToInfo">Thông Tin</div>
-      <div class="nav-item" @click="returnbook">Trả sách</div>
+      <div class="nav-item" @click="goToInfo">{{ t.readerNavInfo }}</div>
+      <div class="nav-item" @click="returnbook">{{ t.readerNavReturn }}</div>
       <div class="nav-item" @click="Onlie">Thư viên Online</div>
     </nav>
     <div class="card">
@@ -61,11 +61,13 @@
 </template>
 
 <script>
+import { preferences, messages } from '@/config/preferences';
 import API_BASE_URL from '@/config/api';
 export default {
     name: "DocGiaXemDanhSachDaMuon",
     data() {
             return {
+      preferences,
                 HoTenDG: "",
                 borrowedBooks: [],
                 matchedBookIds: [],
@@ -74,6 +76,9 @@ export default {
             };
         },
     computed: {
+    t() {
+      return messages[this.preferences.lang];
+    },
         totalPages() {
             return Math.ceil(this.borrowedBooks.length / this.itemsPerPage);
         },

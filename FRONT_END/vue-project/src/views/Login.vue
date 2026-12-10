@@ -3,32 +3,44 @@
     <!-- Card Đăng Nhập -->
     <div class="card">
       <div class="welcome-box text-center mb-4">
-        <h1 class="welcome-title">CHÀO MỪNG BẠN ĐẾN VỚI HỆ THỐNG</h1>
-        <p class="welcome-subtitle">Vui lòng chọn vai trò để đăng nhập và sử dụng các chức năng</p>
+        <h1 class="welcome-title">{{ t.welcomeTitle }}</h1>
+        <p class="welcome-subtitle">{{ t.welcomeSubtitle }}</p>
       </div>
 
       <!-- Các nút đăng nhập -->
       <button @click="navigateToReaderLogin" class="btn btn-primary btn-lg">
-        <i class="fas fa-user-graduate me-2"></i> Đăng Nhập Độc Giả
+        <i class="fas fa-user-graduate me-2"></i> {{ t.loginReader }}
       </button>
       <button @click="navigateToStaffLogin" class="btn btn-success btn-lg">
-        <i class="fas fa-user-tie me-2"></i> Đăng Nhập Nhân Viên
+        <i class="fas fa-user-tie me-2"></i> {{ t.loginStaff }}
       </button>
       <button @click="navigateToAdministratorLogin" class="btn btn-warning btn-lg">
-        <i class="fas fa-user-shield me-2"></i> Đăng Nhập Quản Trị
+        <i class="fas fa-user-shield me-2"></i> {{ t.loginAdmin }}
       </button>
     </div>
 
     <!-- Footer nhỏ bên dưới -->
     <div class="footer-copy">
-      <p>&copy; 2025 Hệ Thống Mượn Sách Trực Tuyến</p>
+      <p>{{ t.loginFooterCopy }}</p>
     </div>
   </div>
 </template>
 
 <script>
+import { preferences, messages } from '@/config/preferences';
+
 export default {
   name: 'LoginCard',
+  data() {
+    return {
+      preferences
+    };
+  },
+  computed: {
+    t() {
+      return messages[this.preferences.lang];
+    }
+  },
   methods: {
     navigateToReaderLogin() {
       this.$router.push('/ReaderLogin');
@@ -61,9 +73,9 @@ export default {
 /* Card đăng nhập */
 .card {
   border-radius: 24px;
-  padding: 45px 35px;
+  padding: 55px 45px;
   width: 100%;
-  max-width: 500px;
+  max-width: 620px;
   box-shadow: 0px 20px 40px rgba(0, 51, 102, 0.2);
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
@@ -80,17 +92,17 @@ export default {
 
 .welcome-box {
   background: linear-gradient(135deg, #0066cc, #00458f);
-  padding: 22px 18px;
+  padding: 32px 28px;
   border-radius: 16px;
   box-shadow: 0 8px 20px rgba(0, 77, 153, 0.25);
-  margin-bottom: 24px;
+  margin-bottom: 28px;
 }
 
 .welcome-title {
-  font-size: 21px;
+  font-size: 26px;
   font-weight: 700;
   color: #ffffff !important;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
@@ -98,16 +110,16 @@ export default {
 
 .welcome-subtitle {
   color: #e0f2fe !important;
-  font-size: 14px;
+  font-size: 16px;
   margin-bottom: 0;
   font-weight: 400;
   line-height: 1.4;
 }
 
 .btn {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
-  padding: 14px 20px;
+  padding: 16px 24px;
   border-radius: 12px;
   transition: all 0.25s ease;
   margin-bottom: 16px;
@@ -171,11 +183,11 @@ export default {
   }
 
   .welcome-box {
-    padding: 16px 12px;
+    padding: 20px 14px;
   }
 
   .welcome-title {
-    font-size: 17px;
+    font-size: 19px;
   }
 
   .welcome-subtitle {

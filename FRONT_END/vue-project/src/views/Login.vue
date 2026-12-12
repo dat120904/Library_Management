@@ -73,7 +73,7 @@ export default {
 /* Card đăng nhập */
 .card {
   border-radius: 24px;
-  padding: 55px 45px;
+  padding: 48px 45px;
   width: 100%;
   max-width: 620px;
   box-shadow: 0px 20px 40px rgba(0, 51, 102, 0.2);
@@ -130,6 +130,10 @@ export default {
   gap: 10px;
   border: none;
   cursor: pointer;
+}
+
+.btn:last-of-type {
+  margin-bottom: 0;
 }
 
 .btn:hover {
